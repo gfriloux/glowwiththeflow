@@ -34,9 +34,13 @@ How sources and destinations map to rules:
   managed prefix lists.
 - `from` + `to_cidr` — an egress rule on the source, towards the CIDRs.
 
+Every flow must have at least one **resource** endpoint (`from` or `to`): a flow
+between two external endpoints (e.g. `from_cidr` + `to_cidr`) has no security
+group to carry the rule and is rejected.
+
 These constraints are enforced by variable `validation` blocks: an ambiguous flow
-(no source, two sources, both `port` and `port_range`…) or one referencing an
-unknown resource is rejected at plan time, never silently "fixed".
+(no source, two sources, both `port` and `port_range`, external→external…) or one
+referencing an unknown resource is rejected at plan time, never silently "fixed".
 
 ## Usage
 
