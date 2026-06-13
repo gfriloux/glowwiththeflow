@@ -48,7 +48,7 @@ variable "flows" {
         (try(f.from_prefix_list, null) != null ? 1 : 0)
       ) == 1
     ])
-    error_message = "Chaque flow doit définir exactement un parmi : from, from_cidr, from_prefix_list ou to_cidr."
+    error_message = "Chaque flow doit définir exactement un parmi : from, from_cidr ou from_prefix_list."
   }
 
   # Check sur les pré-requis en to
@@ -78,6 +78,16 @@ variable "flows" {
       try(f.to, null) == null || contains(keys(var.ressources), f.to)
     ])
     error_message = "`flows[*].to` doit référencer une clé existante dans var.ressources lorsqu'il est défini."
+  }
+
+  # Au moins une extrémité doit être une ressource (SG) : un flux
+  # externe→externe (ex. from_cidr + to_cidr) n'a pas de SG à porter la règle.
+  validation {
+    condition = alltrue([
+      for f in var.flows :
+      try(f.from, null) != null || try(f.to, null) != null
+    ])
+    error_message = "Chaque flow doit avoir au moins une extrémité ressource (`from` ou `to`) ; un flux externe→externe (ex. `from_cidr` + `to_cidr`) est interdit."
   }
 }
 

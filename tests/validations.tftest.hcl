@@ -77,3 +77,33 @@ run "rejette_to_inconnu" {
 
   expect_failures = [var.flows]
 }
+
+# v6 : au moins une extrémité ressource — `from_cidr` + `to_cidr` interdit.
+run "rejette_from_cidr_et_to_cidr" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { a = { name = "a", type = "ec2" } }
+    flows = {
+      bad = { from_cidr = ["1.1.1.1/32"], to_cidr = ["3.3.3.3/32"], port = 443 }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
+
+# v6 : au moins une extrémité ressource — `from_prefix_list` + `to_cidr` interdit.
+run "rejette_from_prefix_list_et_to_cidr" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { a = { name = "a", type = "ec2" } }
+    flows = {
+      bad = { from_prefix_list = ["pl-1234abcd"], to_cidr = ["3.3.3.3/32"], port = 443 }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
