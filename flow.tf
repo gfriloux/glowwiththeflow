@@ -92,7 +92,7 @@ resource "aws_security_group_rule" "ingress_from_prefix_list" {
   from_port = each.value.from_port
   to_port   = each.value.to_port
 
-  description = "Allow traffic from preflix on ports ${each.value.from_port}-${each.value.to_port}"
+  description = "Allow traffic from prefix on ports ${each.value.from_port}-${each.value.to_port}"
 }
 
 resource "aws_security_group_rule" "flows_egress" {

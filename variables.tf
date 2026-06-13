@@ -48,7 +48,7 @@ variable "flows" {
         (try(f.from_prefix_list, null) != null ? 1 : 0)
       ) == 1
     ])
-    error_message = "Chaque flow doit définir exactement un parmi : from, from_cidr, from_prefix_list ou to_cidr."
+    error_message = "Chaque flow doit définir exactement un parmi : from, from_cidr ou from_prefix_list."
   }
 
   # Check sur les pré-requis en to
