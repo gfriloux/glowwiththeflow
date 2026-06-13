@@ -1,0 +1,15 @@
+# Terraform / OpenTofu
+.terraform
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+gitlab_plan.cache
+
+# Nix / direnv
+.direnv
+
+# Pre-commit (généré par le devShell)
+.pre-commit-config.yaml
+
+# Secrets éphémères des tests
+.env
