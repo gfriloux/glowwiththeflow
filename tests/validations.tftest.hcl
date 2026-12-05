@@ -18,6 +18,78 @@ run "rejette_port_et_port_range_ensemble" {
   expect_failures = [var.flows]
 }
 
+# ports : `port` doit être dans 0-65535.
+run "rejette_port_superieur_a_65535" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { a = { name = "a", type = "ec2" }, b = { name = "b", type = "ec2" } }
+    flows = {
+      bad = { from = "a", to = "b", port = 70000 }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
+
+run "rejette_port_negatif" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { a = { name = "a", type = "ec2" }, b = { name = "b", type = "ec2" } }
+    flows = {
+      bad = { from = "a", to = "b", port = -1 }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
+
+# ports : `port_range` doit vérifier 0 <= from <= to <= 65535.
+run "rejette_port_range_inverse" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { a = { name = "a", type = "ec2" } }
+    flows = {
+      bad = { from_cidr = ["1.2.3.4/32"], to = "a", port_range = { from = 500, to = 10 } }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
+
+run "rejette_port_range_hors_plage" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { a = { name = "a", type = "ec2" } }
+    flows = {
+      bad = { from_cidr = ["1.2.3.4/32"], to = "a", port_range = { from = 1000, to = 70000 } }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
+
+run "rejette_port_range_from_negatif" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { a = { name = "a", type = "ec2" } }
+    flows = {
+      bad = { from_cidr = ["1.2.3.4/32"], to = "a", port_range = { from = -1, to = 10 } }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
+
 # v2 : exactement un parmi `from` / `from_cidr` / `from_prefix_list`.
 run "rejette_double_source" {
   command = plan

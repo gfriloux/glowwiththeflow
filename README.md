@@ -39,7 +39,8 @@ between two external endpoints (e.g. `from_cidr` + `to_cidr`) has no security
 group to carry the rule and is rejected.
 
 These constraints are enforced by variable `validation` blocks: an ambiguous flow
-(no source, two sources, both `port` and `port_range`, external→external…) or one
+(no source, two sources, both `port` and `port_range`, external→external…), a
+port outside 0-65535, a `port_range` with `from > to`, or a flow
 referencing an unknown resource is rejected at plan time, never silently "fixed".
 
 `from_cidr` and `to_cidr` entries must be valid IPv4 CIDR blocks (`1.1.1.1/32`,
