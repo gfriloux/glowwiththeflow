@@ -48,6 +48,81 @@ run "rejette_double_destination" {
   expect_failures = [var.flows]
 }
 
+# v7 : chaque entrée de `from_cidr` doit être un CIDR syntaxiquement valide.
+run "rejette_from_cidr_sans_masque" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { b = { name = "b", type = "ec2" } }
+    flows = {
+      bad = { from_cidr = ["1.1.1.1"], to = "b", port = 443 }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
+
+# v7 : une seule entrée malformée suffit à rejeter la liste `from_cidr`.
+run "rejette_from_cidr_masque_non_numerique" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { b = { name = "b", type = "ec2" } }
+    flows = {
+      bad = { from_cidr = ["2.2.2.2/32", "1.1.1.1/abc"], to = "b", port = 443 }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
+
+# v7 : chaque entrée de `to_cidr` doit être un CIDR syntaxiquement valide.
+run "rejette_to_cidr_malforme" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { a = { name = "a", type = "ec2" } }
+    flows = {
+      bad = { from = "a", to_cidr = ["not-a-cidr"], port = 443 }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
+
+# v7 : les CIDR IPv6 ne sont pas supportés dans `from_cidr`.
+run "rejette_from_cidr_ipv6" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { b = { name = "b", type = "ec2" } }
+    flows = {
+      bad = { from_cidr = ["::/0"], to = "b", port = 443 }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
+
+# v7 : les CIDR IPv6 ne sont pas supportés dans `to_cidr`.
+run "rejette_to_cidr_ipv6" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { a = { name = "a", type = "ec2" } }
+    flows = {
+      bad = { from = "a", to_cidr = ["2001:db8::/32"], port = 443 }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
+
 # v4 : `from` doit référencer une ressource existante.
 run "rejette_from_inconnu" {
   command = plan

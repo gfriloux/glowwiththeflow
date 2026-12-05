@@ -62,6 +62,18 @@ variable "flows" {
     error_message = "Chaque flow doit définir exactement l'un de `to` OU `to_cidr`."
   }
 
+  # Chaque entrée de `from_cidr` / `to_cidr` doit être un CIDR IPv4 valide.
+  # L'IPv6 est refusé : ces listes alimentent `cidr_blocks`, IPv4 uniquement.
+  validation {
+    condition = alltrue(flatten([
+      for f in var.flows : [
+        for cidr in concat(coalesce(f.from_cidr, []), coalesce(f.to_cidr, [])) :
+        can(cidrhost(cidr, 0)) && !strcontains(cidr, ":")
+      ]
+    ]))
+    error_message = "Chaque entrée de `flows[*].from_cidr` / `flows[*].to_cidr` doit être un CIDR IPv4 valide (ex. `10.0.0.0/8`, `1.1.1.1/32`) ; les CIDR IPv6 ne sont pas supportés."
+  }
+
   # Si `from` est utilisé, la ressource doit exister
   validation {
     condition = alltrue([

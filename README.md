@@ -42,6 +42,9 @@ These constraints are enforced by variable `validation` blocks: an ambiguous flo
 (no source, two sources, both `port` and `port_range`, external→external…) or one
 referencing an unknown resource is rejected at plan time, never silently "fixed".
 
+`from_cidr` and `to_cidr` entries must be valid IPv4 CIDR blocks (`1.1.1.1/32`,
+not `1.1.1.1`). IPv6 CIDRs are not supported and are rejected the same way.
+
 ## Usage
 
 ```hcl
@@ -93,10 +96,10 @@ Each `flows` entry accepts:
 | Field              | Type                          | Notes                                  |
 | ------------------ | ----------------------------- | -------------------------------------- |
 | `from`             | `string`                      | source resource key                    |
-| `from_cidr`        | `list(string)`                | source CIDR blocks                     |
+| `from_cidr`        | `list(string)`                | source IPv4 CIDR blocks                |
 | `from_prefix_list` | `list(string)`                | source managed prefix list IDs         |
 | `to`               | `string`                      | destination resource key               |
-| `to_cidr`          | `list(string)`                | destination CIDR blocks                |
+| `to_cidr`          | `list(string)`                | destination IPv4 CIDR blocks           |
 | `port`             | `number`                      | single port                            |
 | `port_range`       | `object({ from, to })`        | port range                             |
 | `protocol`         | `string`                      | defaults to `tcp`                      |
