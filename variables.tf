@@ -38,6 +38,27 @@ variable "flows" {
     error_message = "Chaque flow doit définir exactement l'un de `flow.port` OU `flow.port_range`."
   }
 
+  # `port` doit être dans la plage valide 0-65535
+  validation {
+    condition = alltrue([
+      for f in var.flows :
+      coalesce(try(f.port, null), 0) >= 0 && coalesce(try(f.port, null), 0) <= 65535
+    ])
+    error_message = "`flows[*].port` doit être compris entre 0 et 65535."
+  }
+
+  # `port_range` : bornes dans 0-65535 et from <= to
+  validation {
+    condition = alltrue([
+      for f in var.flows :
+      try(f.port_range, null) == null || try(
+        f.port_range.from >= 0 && f.port_range.to <= 65535 && f.port_range.from <= f.port_range.to,
+        false
+      )
+    ])
+    error_message = "`flows[*].port_range` doit vérifier 0 <= from <= to <= 65535."
+  }
+
   # Check sur les pré-requis en from
   validation {
     condition = alltrue([
