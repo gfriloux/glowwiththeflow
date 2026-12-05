@@ -47,6 +47,9 @@ variable "flows" {
         (try(f.from_cidr, null) != null ? 1 : 0) +
         (try(f.from_prefix_list, null) != null ? 1 : 0)
       ) == 1
+      # Une liste vide n'est pas une source : `from_cidr = []` est rejeté.
+      && (f.from_cidr == null ? true : length(f.from_cidr) > 0)
+      && (f.from_prefix_list == null ? true : length(f.from_prefix_list) > 0)
     ])
     error_message = "Chaque flow doit définir exactement un parmi : from, from_cidr ou from_prefix_list."
   }
@@ -58,6 +61,8 @@ variable "flows" {
       (
         (try(f.to, null) != null) != (try(f.to_cidr, null) != null)
       )
+      # Une liste vide n'est pas une destination : `to_cidr = []` est rejeté.
+      && (f.to_cidr == null ? true : length(f.to_cidr) > 0)
     ])
     error_message = "Chaque flow doit définir exactement l'un de `to` OU `to_cidr`."
   }

@@ -33,6 +33,36 @@ run "rejette_double_source" {
   expect_failures = [var.flows]
 }
 
+# v2 : une liste vide ne compte pas comme une source — `from_cidr = []`.
+run "rejette_from_cidr_vide" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { a = { name = "a", type = "ec2" }, b = { name = "b", type = "ec2" } }
+    flows = {
+      bad = { from_cidr = [], to = "b", port = 443 }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
+
+# v2 : une liste vide ne compte pas comme une source — `from_prefix_list = []`.
+run "rejette_from_prefix_list_vide" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { a = { name = "a", type = "ec2" }, b = { name = "b", type = "ec2" } }
+    flows = {
+      bad = { from_prefix_list = [], to = "b", port = 443 }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
+
 # v3 : exactement un parmi `to` / `to_cidr`.
 run "rejette_double_destination" {
   command = plan
@@ -42,6 +72,21 @@ run "rejette_double_destination" {
     ressources = { a = { name = "a", type = "ec2" }, b = { name = "b", type = "ec2" } }
     flows = {
       bad = { from = "a", to = "b", to_cidr = ["3.3.3.3/32"], port = 443 }
+    }
+  }
+
+  expect_failures = [var.flows]
+}
+
+# v3 : une liste vide ne compte pas comme une destination — `to_cidr = []`.
+run "rejette_to_cidr_vide" {
+  command = plan
+
+  variables {
+    vpc        = "vpc-test"
+    ressources = { a = { name = "a", type = "ec2" }, b = { name = "b", type = "ec2" } }
+    flows = {
+      bad = { from = "a", to_cidr = [], port = 443 }
     }
   }
 
