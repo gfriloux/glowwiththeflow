@@ -51,6 +51,14 @@ would open every port.
 `from_cidr` and `to_cidr` entries must be valid IPv4 CIDR blocks (`1.1.1.1/32`,
 not `1.1.1.1`). IPv6 CIDRs are not supported and are rejected the same way.
 
+Two flows must not resolve to the same AWS rule (same security group, same
+source or destination, same protocol, same ports), for instance `port = 6379`
+and `port_range = { from = 6379, to = 6379 }` between the same two resources.
+AWS creates one rule per CIDR or prefix list, so sharing a single CIDR with the
+same port and protocol is enough. Such duplicates are rejected at plan time
+(AWS would refuse them at apply with `InvalidPermission.Duplicate`); flows that
+merely overlap (different port ranges, different protocols) are accepted.
+
 ## Usage
 
 ```hcl

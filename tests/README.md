@@ -19,7 +19,7 @@ terraform test
 | `prefix_list.tftest.hcl`| `from_prefix_list` (ingress)                         |
 | `protocol.tftest.hcl`   | protocole par défaut tcp, override udp, valeurs refusées |
 | `port_range.tftest.hcl` | `port` unique vs `port_range`                       |
-| `validations.tftest.hcl`| garde-fous de `var.flows` (via `expect_failures`)   |
+| `validations.tftest.hcl`| garde-fous de `var.flows` et règles en doublon (via `expect_failures`) |
 
 Chaque `run` exécute un `command = plan` et asserte sur les attributs connus à
 la planification (ports, protocole, type, `cidr_blocks`, `prefix_list_ids`,
