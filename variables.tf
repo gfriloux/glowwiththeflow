@@ -59,6 +59,21 @@ variable "flows" {
     error_message = "`flows[*].port_range` doit vérifier 0 <= from <= to <= 65535."
   }
 
+  # `protocol` : tcp, udp, icmp, icmpv6 (insensible à la casse) ou un numéro de
+  # protocole IANA 0-255, soit ce que le provider AWS sait interpréter pour
+  # `aws_security_group_rule`. Une faute de frappe (`tpc`) est refusée au plan.
+  # `-1` / `all` (tous protocoles) sont refusés : chaque flow porte un port, or
+  # l'API EC2 ignore `from_port`/`to_port` pour ce protocole et ouvre tous les
+  # ports.
+  validation {
+    condition = alltrue([
+      for f in var.flows :
+      contains(["tcp", "udp", "icmp", "icmpv6"], lower(f.protocol)) ||
+      (can(regex("^[0-9]+$", f.protocol)) && try(tonumber(f.protocol) <= 255, false))
+    ])
+    error_message = "`flows[*].protocol` doit valoir `tcp`, `udp`, `icmp`, `icmpv6` ou un numéro de protocole IANA entre 0 et 255. `-1` / `all` (tous protocoles) sont refusés : un flow porte toujours un port, et AWS ignore les ports pour ce protocole (la règle ouvrirait tous les ports)."
+  }
+
   # Check sur les pré-requis en from
   validation {
     condition = alltrue([

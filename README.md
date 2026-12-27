@@ -23,7 +23,7 @@ A flow has a **source**, a **destination** and a **port**:
 | Source      | `from` (a resource key), `from_cidr`, `from_prefix_list` |
 | Destination | `to` (a resource key), `to_cidr`                         |
 | Port        | `port` (single), or `port_range = { from, to }`          |
-| Protocol    | `protocol` (optional, defaults to `tcp`)                 |
+| Protocol    | `protocol` (optional, defaults to `tcp`): `tcp`, `udp`, `icmp`, `icmpv6` or an IANA protocol number (`0`-`255`) |
 
 How sources and destinations map to rules:
 
@@ -42,6 +42,11 @@ These constraints are enforced by variable `validation` blocks: an ambiguous flo
 (no source, two sources, both `port` and `port_range`, external→external…), a
 port outside 0-65535, a `port_range` with `from > to`, or a flow
 referencing an unknown resource is rejected at plan time, never silently "fixed".
+
+`protocol` is validated at plan time too: an unknown value (a typo such as
+`tpc`) is rejected. `-1` / `all` (all protocols) are rejected as well: every flow
+carries a port, and the EC2 API ignores ports for that protocol, so the rule
+would open every port.
 
 `from_cidr` and `to_cidr` entries must be valid IPv4 CIDR blocks (`1.1.1.1/32`,
 not `1.1.1.1`). IPv6 CIDRs are not supported and are rejected the same way.
@@ -103,7 +108,7 @@ Each `flows` entry accepts:
 | `to_cidr`          | `list(string)`                | destination IPv4 CIDR blocks           |
 | `port`             | `number`                      | single port                            |
 | `port_range`       | `object({ from, to })`        | port range                             |
-| `protocol`         | `string`                      | defaults to `tcp`                      |
+| `protocol`         | `string`                      | `tcp` (default), `udp`, `icmp`, `icmpv6` or an IANA protocol number `0`-`255` |
 
 ## Outputs
 
