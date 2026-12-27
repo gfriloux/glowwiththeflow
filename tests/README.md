@@ -17,7 +17,7 @@ terraform test
 | `flows.tftest.hcl`      | flux SG → SG, paires ingress/egress, comptage       |
 | `cidr.tftest.hcl`       | `from_cidr` (ingress) et `to_cidr` (egress)         |
 | `prefix_list.tftest.hcl`| `from_prefix_list` (ingress)                         |
-| `protocol.tftest.hcl`   | protocole par défaut tcp + override udp             |
+| `protocol.tftest.hcl`   | protocole par défaut tcp, override udp, valeurs refusées |
 | `port_range.tftest.hcl` | `port` unique vs `port_range`                       |
 | `validations.tftest.hcl`| garde-fous de `var.flows` (via `expect_failures`)   |
 
