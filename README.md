@@ -135,7 +135,7 @@ Each `flows` entry accepts:
 
 | Name      | Version    |
 | --------- | ---------- |
-| terraform | >= 1.8.3   |
+| terraform | >= 1.9.0   |
 | aws       | ~> 6.0     |
 
 ## Testing
